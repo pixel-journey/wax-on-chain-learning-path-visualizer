@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { statuses } from "./path";
+import { statuses, tally } from "./path";
 
 const lessons = [
   { id: "intro", requires: null },
@@ -51,5 +51,16 @@ describe("learning path", () => {
     expect(statuses([{ id: "a", requires: "b" }, { id: "b", requires: "a" }], []).ok).toBe(false);
     expect(statuses([{ id: "a", requires: "a" }], []).ok).toBe(false);
     expect(statuses(lessons, ["missing"]).ok).toBe(false);
+  });
+
+  it("tallies intro done as 1 done, 1 ready, 1 locked", () => {
+    const row = statuses(lessons, ["intro"]);
+    expect(row.ok).toBe(true);
+    if (!row.ok) return;
+    expect(tally(row.rows)).toEqual({ done: 1, ready: 1, locked: 1 });
+    const fresh = statuses(lessons, []);
+    expect(fresh.ok).toBe(true);
+    if (!fresh.ok) return;
+    expect(tally(fresh.rows)).toEqual({ done: 0, ready: 1, locked: 2 });
   });
 });
