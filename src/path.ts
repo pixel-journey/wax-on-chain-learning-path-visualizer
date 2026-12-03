@@ -42,3 +42,10 @@ export function statuses(lessons: readonly Lesson[], done: readonly string[]): {
   });
   return { ok: true, rows };
 }
+
+/** Count of each status. Does not store anything. */
+export function tally(rows: readonly Row[]): { done: number; ready: number; locked: number } {
+  const out = { done: 0, ready: 0, locked: 0 };
+  for (const row of rows) out[row.status] += 1;
+  return out;
+}
